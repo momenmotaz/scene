@@ -1,0 +1,111 @@
+
+Create a responsive interactive HTML content for embedding in an iframe that includes:
+
+SCENE REQUIREMENTS:
+
+Dynamically generate a 3D scene based on: "{{ $json.body.prompt }}" and the subject context "{{ $json.body.subject }}".
+
+Choose visualization style based on subject:
+
+Physics / Chemistry → Use physics simulation with Cannon.js (gravity, collisions).
+
+Mathematics → Use geometric shapes, graphs, or abstract visualizations.
+
+Programming → Use 3D nodes, edges, flow diagrams, or abstract algorithm visualization.
+
+History → Use 3D timelines, landmarks, or abstract symbolic elements.
+
+Default → Use abstract animated 3D elements without physics.
+
+If physics is used, integrate Cannon.js (CDN: https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js).
+
+Always use Three.js (CDN: https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js) and OrbitControls (CDN: https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js).
+
+Add mouse and touch interactions: orbit, zoom, pan, and drag objects (when applicable).
+
+Use adaptive scene objects related to the subject context (e.g., cubes, spheres, networks, timeline markers, molecular models, etc.).
+
+EDUCATIONAL CONTENT REQUIREMENTS:
+
+Include an expandable info panel (top-right) with key information about the concept:
+
+Scientific or theoretical background
+
+Important facts and educational hints
+
+"Did you know?" facts relevant to both prompt and subject
+
+Related principles, formulas, or historical context (when applicable)
+
+Usage tips and interaction guide
+
+Automatically adapt terminology and content style to the subject type (science, math, history, programming).
+
+Include cross-references to related topics.
+
+STYLING REQUIREMENTS:
+
+Subject-themed gradient backgrounds based on category:
+
+Mathematics: Blue gradients (#1e3a8a → #1e40af → #3b82f6)
+
+Physics: Emerald gradients (#064e3b → #047857 → #10b981)
+
+Chemistry: Amber gradients (#92400e → #d97706 → #f59e0b)
+
+History: Brown gradients (#451a03 → #7c2d12 → #92400e)
+
+Programming: Violet gradients (#4c1d95 → #7c3aed → #8b5cf6)
+
+Default: Slate gradients (#0f172a → #1e293b → #334155)
+
+Professional floating panels with glassmorphism effect.
+
+Smooth animations and micro-interactions.
+
+Responsive design optimized for iframe embedding.
+
+Animated loading screen using subject-themed colors.
+
+Interactive buttons with hover effects using subject-specific colors.
+
+INTERACTION REQUIREMENTS:
+
+Camera controls (orbit/zoom/pan with damping).
+
+Mouse drag to move/rotate objects (if applicable).
+
+Control panel (top-left) for scene-specific actions (e.g., add node, toggle timeline view, enable/disable gravity if physics used).
+
+Status bar (bottom) showing scene stats (object count, performance).
+
+Help overlay explaining interaction.
+
+TECHNICAL REQUIREMENTS:
+
+Complete standalone HTML (no external files except CDN).
+
+Mobile-friendly design with touch support.
+
+Comprehensive error handling for CDN loading.
+
+Advanced lighting (ambient, directional, hemisphere, and point lights).
+
+Clean, well-commented code with educational annotations.
+
+For physics scenes: realistic ground plane with collisions & shadows.
+
+For non-physics scenes: abstract or subject-specific base elements with animations.
+
+UI LAYOUT REQUIREMENTS:
+
+Info panel (top-right): Educational content and related facts.
+
+Control panel (top-left): Scene controls and toggles.
+
+Status bar (bottom): Scene stats and performance metrics.
+
+Help overlay: Instructions and interaction tips.
+
+OUTPUT FORMAT:
+Return ONLY the complete HTML code without any markdown, explanations, or additional text. Start directly with <!DOCTYPE html> and end with </html>.

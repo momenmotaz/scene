@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N8N Dynamic Experience App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cannon.js/4.0.0/cannon.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary': '#2563EB',
+                        'secondary': '#64748B',
+                        'surface': '#1E293B',
+                        'background': '#0F172A',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(10px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-slate-50 font-sans min-h-screen">
+    <!-- @COMPONENT: AppLayout [main container with sidebar and content] -->
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- @COMPONENT: Sidebar [configuration panel] -->
+        <div class="w-80 bg-surface border-r border-slate-700 flex flex-col">
+            <!-- @END_COMPONENT: Sidebar -->
+            
+            <!-- Header -->
+            <div class="p-6 border-b border-slate-700">
+                <h1 class="text-xl font-semibold text-slate-50 flex items-center gap-3">
+                    <i class="fas fa-cube text-primary text-2xl"></i>
+                    N8N Experience Engine
+                </h1>
+                <p class="text-sm text-slate-400 mt-2">Dynamic content generation and 3D experiences</p>
+            </div>
+
+            <!-- Configuration Section -->
+            <!-- @COMPONENT: ConfigurationPanel [environment variables and settings] -->
+            <div class="p-6 border-b border-slate-700">
+                <h3 class="text-sm font-medium text-slate-300 mb-4 uppercase tracking-wide">Configuration</h3>
+                
+                <!-- @STATE: n8nEndpoint:string = '' -->
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">N8N API Endpoint</label>
+                        <input 
+                            type="url" 
+                            id="n8nEndpoint"
+                            placeholder="https://your-n8n-instance.com/webhook/..."
+                            class="w-full px-3 py-2 bg-slate-800 border border-slate-600 rounded-md text-slate-50 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                            data-bind="config.n8nEndpoint"
+                        />
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">Response Timeout (ms)</label>
+                        <input 
+                            type="number" 
+                            id="responseTimeout"
+                            value="10000"
+                            min="1000"
+                            max="60000"
+                            class="w-full px-3 py-2 bg-slate-800 border border-slate-600 rounded-md text-slate-50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                            data-bind="config.timeout"
+                        />
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <label class="text-sm font-medium text-slate-300">Enable 3D Rendering</label>
+                        <div class="relative inline-block w-10 mr-2 align-middle select-none">
+                            <input type="checkbox" id="enable3D" checked class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
+                            <label for="enable3D" class="toggle-label block overflow-hidden h-6 rounded-full bg-slate-600 cursor-pointer"></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: ConfigurationPanel -->
+
+            <!-- Response Type Indicators -->
+            <!-- @COMPONENT: ResponseTypeIndicators [shows supported response types] -->
+            <div class="p-6 flex-1">
+                <h3 class="text-sm font-medium text-slate-300 mb-4 uppercase tracking-wide">Supported Response Types</h3>
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3 p-3 bg-slate-800 rounded-lg">
+                        <i class="fas fa-code text-emerald-400"></i>
+                        <div>
+                            <div class="text-sm font-medium text-slate-200">Code</div>
+                            <div class="text-xs text-slate-400">Syntax highlighted code blocks</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-slate-800 rounded-lg">
+                        <i class="fas fa-cube text-blue-400"></i>
+                        <div>
+                            <div class="text-sm font-medium text-slate-200">3D Scenes</div>
+                            <div class="text-xs text-slate-400">Three.js + Cannon.js physics</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-slate-800 rounded-lg">
+                        <i class="fas fa-align-left text-purple-400"></i>
+                        <div>
+                            <div class="text-sm font-medium text-slate-200">Rich Text</div>
+                            <div class="text-xs text-slate-400">Formatted text content</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 bg-slate-800 rounded-lg">
+                        <i class="fas fa-code-branch text-orange-400"></i>
+                        <div>
+                            <div class="text-sm font-medium text-slate-200">JSON Data</div>
+                            <div class="text-xs text-slate-400">Structured data visualization</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: ResponseTypeIndicators -->
+
+            <!-- Connection Status -->
+            <div class="p-6 border-t border-slate-700">
+                <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse-slow" id="connectionStatus"></div>
+                    <span class="text-xs text-slate-400" data-bind="connectionStatus">Ready to connect</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- @COMPONENT: MainContent [input and output area] -->
+        <div class="flex-1 flex flex-col">
+            <!-- @END_COMPONENT: MainContent -->
+            
+            <!-- Input Section -->
+            <!-- @COMPONENT: PromptInput [user input interface] -->
+            <div class="bg-surface border-b border-slate-700 p-6">
+                <div class="max-w-4xl mx-auto">
+                    <h2 class="text-lg font-medium text-slate-200 mb-4">Send Prompt to N8N</h2>
+                    
+                    <div class="space-y-4">
+                        <!-- @STATE: userPrompt:string = '' -->
+                        <div class="relative">
+                            <textarea 
+                                id="userPrompt"
+                                rows="4"
+                                placeholder="Enter your prompt here... (e.g., 'Create a 3D rotating cube with physics', 'Generate a React component', 'Explain quantum computing')"
+                                class="w-full px-4 py-3 bg-slate-800 border border-slate-600 rounded-lg text-slate-50 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none"
+                                data-bind="input.prompt"
+                                data-mock="true"
+                            ></textarea>
+                            
+                            <!-- Character count -->
+                            <div class="absolute bottom-3 right-3 text-xs text-slate-400" data-bind="input.prompt.length">
+                                0 / 1000
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="flex flex-wrap gap-2">
+                            <button class="px-3 py-1 text-xs bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-full transition-colors" data-event="click:fillExamplePrompt" data-implementation="Fill textarea with example 3D scene prompt">
+                                3D Scene Example
+                            </button>
+                            <button class="px-3 py-1 text-xs bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-full transition-colors" data-event="click:fillExamplePrompt" data-implementation="Fill textarea with code generation example">
+                                Code Generation
+                            </button>
+                            <button class="px-3 py-1 text-xs bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-full transition-colors" data-event="click:fillExamplePrompt" data-implementation="Fill textarea with text analysis example">
+                                Text Analysis
+                            </button>
+                        </div>
+
+                        <!-- Send Button -->
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-sm text-slate-400">
+                                <i class="fas fa-info-circle"></i>
+                                Press Ctrl+Enter to send
+                            </div>
+                            
+                            <!-- @STATE: isLoading:boolean = false -->
+                            <button 
+                                id="sendButton"
+                                class="px-6 py-2 bg-primary hover:bg-blue-600 disabled:bg-slate-600 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-all duration-200 flex items-center gap-2"
+                                data-event="click:sendPrompt"
+                                data-implementation="Should validate input and send to n8n endpoint"
+                            >
+                                <i class="fas fa-paper-plane" id="sendIcon"></i>
+                                <span id="sendText">Send to N8N</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: PromptInput -->
+
+            <!-- Response Display Area -->
+            <!-- @COMPONENT: ResponseDisplay [dynamic content rendering area] -->
+            <div class="flex-1 overflow-hidden">
+                <div class="h-full flex flex-col">
+                    
+                    <!-- Response Header -->
+                    <div class="bg-slate-800 px-6 py-3 border-b border-slate-700 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <h3 class="font-medium text-slate-200">Response</h3>
+                            <div class="px-2 py-1 bg-slate-700 rounded text-xs text-slate-300" id="responseType" data-bind="response.type">
+                                Waiting for input...
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center gap-2">
+                            <!-- Response time -->
+                            <span class="text-xs text-slate-400" id="responseTime" data-bind="response.duration">
+                                <!-- Response time will be shown here -->
+                            </span>
+                            
+                            <!-- Action buttons -->
+                            <button class="p-2 hover:bg-slate-700 rounded text-slate-400 hover:text-slate-200 transition-colors" title="Copy response" data-event="click:copyResponse">
+                                <i class="fas fa-copy text-sm"></i>
+                            </button>
+                            <button class="p-2 hover:bg-slate-700 rounded text-slate-400 hover:text-slate-200 transition-colors" title="Download response" data-event="click:downloadResponse">
+                                <i class="fas fa-download text-sm"></i>
+                            </button>
+                            <button class="p-2 hover:bg-slate-700 rounded text-slate-400 hover:text-slate-200 transition-colors" title="Clear response" data-event="click:clearResponse">
+                                <i class="fas fa-trash text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Content Area -->
+                    <div class="flex-1 overflow-auto">
+                        <div class="h-full">
+                            
+                            <!-- Default State (No Response) -->
+                            <div id="defaultState" class="h-full flex items-center justify-center">
+                                <div class="text-center">
+                                    <i class="fas fa-robot text-6xl text-slate-600 mb-4"></i>
+                                    <h3 class="text-xl font-medium text-slate-400 mb-2">Ready for Your Prompt</h3>
+                                    <p class="text-slate-500 max-w-md">
+                                        Send a prompt to N8N and see the magic happen. Supports text, code, and 3D experiences.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Loading State -->
+                            <div id="loadingState" class="hidden h-full flex items-center justify-center">
+                                <div class="text-center">
+                                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary mb-4"></div>
+                                    <h3 class="text-lg font-medium text-slate-300 mb-2">Processing Your Request</h3>
+                                    <p class="text-slate-400">Sending to N8N and waiting for response...</p>
+                                    <div class="mt-4 text-xs text-slate-500">
+                                        <span id="loadingTimer" data-bind="loading.elapsed">0s</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Error State -->
+                            <div id="errorState" class="hidden h-full flex items-center justify-center">
+                                <div class="text-center max-w-md">
+                                    <i class="fas fa-exclamation-triangle text-5xl text-red-400 mb-4"></i>
+                                    <h3 class="text-lg font-medium text-red-400 mb-2">Request Failed</h3>
+                                    <p class="text-slate-400 mb-4" id="errorMessage" data-bind="error.message">
+                                        Something went wrong while processing your request.
+                                    </p>
+                                    <button class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-md transition-colors" data-event="click:retryRequest">
+                                        <i class="fas fa-redo mr-2"></i>
+                                        Try Again
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Text Response -->
+                            <div id="textResponse" class="hidden p-6" data-mock="true">
+                                <div class="max-w-4xl mx-auto">
+                                    <div class="prose prose-invert prose-slate max-w-none">
+                                        <div class="bg-slate-800 rounded-lg p-6">
+                                            <h4 class="text-lg font-medium text-slate-200 mb-3">Text Response</h4>
+                                            <div id="textContent" class="text-slate-300 leading-relaxed" data-bind="response.textContent">
+                                                <!-- Text content will be rendered here -->
+                                                This is where the text response from N8N will be displayed. It supports rich text formatting and will maintain proper spacing and typography.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Code Response -->
+                            <div id="codeResponse" class="hidden p-6" data-mock="true">
+                                <div class="max-w-6xl mx-auto">
+                                    <div class="bg-slate-800 rounded-lg overflow-hidden">
+                                        <div class="flex items-center justify-between px-4 py-2 bg-slate-700 border-b border-slate-600">
+                                            <div class="flex items-center gap-2">
+                                                <i class="fas fa-code text-emerald-400"></i>
+                                                <span class="text-sm font-medium text-slate-200">Code Response</span>
+                                                <span class="px-2 py-1 bg-slate-600 rounded text-xs text-slate-300" id="codeLanguage" data-bind="response.language">
+                                                    JavaScript
+                                                </span>
+                                            </div>
+                                            <button class="text-xs text-slate-400 hover:text-slate-200 transition-colors" data-event="click:copyCode">
+                                                <i class="fas fa-copy mr-1"></i>
+                                                Copy
+                                            </button>
+                                        </div>
+                                        <pre class="p-4 overflow-x-auto"><code id="codeContent" class="text-sm text-slate-300" data-bind="response.codeContent">// Code response from N8N will be displayed here
+function exampleFunction() {
+    console.log("This is sample code from N8N response");
+    return "Dynamic content generation successful";
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3D Response -->
+                            <div id="threeDResponse" class="hidden h-full relative" data-mock="true">
+                                <div class="absolute top-4 left-4 z-10">
+                                    <div class="bg-slate-800 bg-opacity-90 backdrop-blur-sm rounded-lg p-3">
+                                        <h4 class="text-sm font-medium text-slate-200 mb-2 flex items-center gap-2">
+                                            <i class="fas fa-cube text-blue-400"></i>
+                                            3D Scene
+                                        </h4>
+                                        <div class="text-xs text-slate-400 space-y-1">
+                                            <div>Mouse: Orbit camera</div>
+                                            <div>Scroll: Zoom in/out</div>
+                                            <div id="sceneInfo" data-bind="response.sceneInfo">
+                                                Physics enabled
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 3D Canvas Container -->
+                                <!-- @FUNCTIONALITY: This 3D container should implement Three.js scene rendering with Cannon.js physics -->
+                                <div id="threejsContainer" class="w-full h-full bg-slate-900">
+                                    <!-- Three.js canvas will be inserted here -->
+                                    <div class="h-full flex items-center justify-center text-slate-400">
+                                        <div class="text-center">
+                                            <i class="fas fa-cube text-4xl mb-3"></i>
+                                            <p>3D Scene will render here</p>
+                                            <p class="text-xs mt-2">Three.js + Cannon.js Integration</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 3D Controls -->
+                                <div class="absolute bottom-4 right-4 z-10">
+                                    <div class="bg-slate-800 bg-opacity-90 backdrop-blur-sm rounded-lg p-2 flex gap-2">
+                                        <button class="p-2 hover:bg-slate-700 rounded text-slate-300 hover:text-white transition-colors" title="Reset Camera" data-event="click:resetCamera">
+                                            <i class="fas fa-home text-sm"></i>
+                                        </button>
+                                        <button class="p-2 hover:bg-slate-700 rounded text-slate-300 hover:text-white transition-colors" title="Toggle Physics" data-event="click:togglePhysics">
+                                            <i class="fas fa-play text-sm" id="physicsIcon"></i>
+                                        </button>
+                                        <button class="p-2 hover:bg-slate-700 rounded text-slate-300 hover:text-white transition-colors" title="Fullscreen" data-event="click:toggleFullscreen">
+                                            <i class="fas fa-expand text-sm"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- JSON Response -->
+                            <div id="jsonResponse" class="hidden p-6" data-mock="true">
+                                <div class="max-w-4xl mx-auto">
+                                    <div class="bg-slate-800 rounded-lg overflow-hidden">
+                                        <div class="flex items-center justify-between px-4 py-2 bg-slate-700 border-b border-slate-600">
+                                            <div class="flex items-center gap-2">
+                                                <i class="fas fa-code-branch text-orange-400"></i>
+                                                <span class="text-sm font-medium text-slate-200">JSON Response</span>
+                                                <span class="px-2 py-1 bg-slate-600 rounded text-xs text-slate-300" id="jsonSize" data-bind="response.size">
+                                                    2.4 KB
+                                                </span>
+                                            </div>
+                                            <div class="flex gap-2">
+                                                <button class="text-xs text-slate-400 hover:text-slate-200 transition-colors" data-event="click:formatJson">
+                                                    <i class="fas fa-align-left mr-1"></i>
+                                                    Format
+                                                </button>
+                                                <button class="text-xs text-slate-400 hover:text-slate-200 transition-colors" data-event="click:copyJson">
+                                                    <i class="fas fa-copy mr-1"></i>
+                                                    Copy
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <pre class="p-4 overflow-x-auto max-h-96"><code id="jsonContent" class="text-sm text-slate-300" data-bind="response.jsonContent">{
+  "type": "success",
+  "data": {
+    "message": "JSON response from N8N will be displayed here",
+    "timestamp": "2024-01-15T10:30:00Z",
+    "processed": true,
+    "results": [
+      {
+        "id": 1,
+        "content": "Dynamic content example"
+      }
+    ]
+  },
+  "metadata": {
+    "responseTime": "250ms",
+    "endpoint": "n8n-webhook"
+  }
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: ResponseDisplay -->
+
+        </div>
+    </div>
+    <!-- @END_COMPONENT: AppLayout -->
+
+    <!-- Custom CSS for toggle switch -->
+    <style>
+        .toggle-checkbox:checked {
+            @apply: right-0 border-green-400;
+            right: 0;
+            border-color: #10B981;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            @apply: bg-green-400;
+            background-color: #10B981;
+        }
+    </style>
+
+    <script>
+        (function() {
+            // TODO: Implement business logic, API calls, and state management
+            
+            // Application State
+            let appState = {
+                config: {
+                    n8nEndpoint: '',
+                    timeout: 10000,
+                    enable3D: true
+                },
+                input: {
+                    prompt: ''
+                },
+                response: {
+                    type: null,
+                    content: null,
+                    duration: null,
+                    loading: false
+                },
+                error: null
+            };
+
+            // DOM Elements
+            const elements = {
+                n8nEndpoint: document.getElementById('n8nEndpoint'),
+                responseTimeout: document.getElementById('responseTimeout'),
+                enable3D: document.getElementById('enable3D'),
+                userPrompt: document.getElementById('userPrompt'),
+                sendButton: document.getElementById('sendButton'),
+                sendIcon: document.getElementById('sendIcon'),
+                sendText: document.getElementById('sendText'),
+                responseType: document.getElementById('responseType'),
+                responseTime: document.getElementById('responseTime'),
+                connectionStatus: document.getElementById('connectionStatus'),
+                defaultState: document.getElementById('defaultState'),
+                loadingState: document.getElementById('loadingState'),
+                errorState: document.getElementById('errorState'),
+                textResponse: document.getElementById('textResponse'),
+                codeResponse: document.getElementById('codeResponse'),
+                threeDResponse: document.getElementById('threeDResponse'),
+                jsonResponse: document.getElementById('jsonResponse')
+            };
+
+            // Response Display Management
+            function showResponseState(state) {
+                // Hide all states
+                Object.values({
+                    defaultState: elements.defaultState,
+                    loadingState: elements.loadingState,
+                    errorState: elements.errorState,
+                    textResponse: elements.textResponse,
+                    codeResponse: elements.codeResponse,
+                    threeDResponse: elements.threeDResponse,
+                    jsonResponse: elements.jsonResponse
+                }).forEach(el => el.classList.add('hidden'));
+
+                // Show requested state
+                if (elements[state]) {
+                    elements[state].classList.remove('hidden');
+                }
+            }
+
+            // Loading State Management
+            function setLoadingState(loading) {
+                appState.response.loading = loading;
+                
+                if (loading) {
+                    elements.sendButton.disabled = true;
+                    elements.sendIcon.className = 'fas fa-spinner animate-spin';
+                    elements.sendText.textContent = 'Processing...';
+                    showResponseState('loadingState');
+                    
+                    // Start loading timer
+                    let startTime = Date.now();
+                    const timer = setInterval(() => {
+                        if (!appState.response.loading) {
+                            clearInterval(timer);
+                            return;
+                        }
+                        const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                        document.getElementById('loadingTimer').textContent = `${elapsed}s`;
+                    }, 1000);
+                } else {
+                    elements.sendButton.disabled = false;
+                    elements.sendIcon.className = 'fas fa-paper-plane';
+                    elements.sendText.textContent = 'Send to N8N';
+                }
+            }
+
+            // Simulate API call to N8N
+            async function sendToN8N(prompt) {
+                // TODO: Replace with actual N8N API call
+                const endpoint = appState.config.n8nEndpoint;
+                
+                if (!endpoint) {
+                    throw new Error('N8N endpoint not configured');
+                }
+
+                setLoadingState(true);
+                
+                try {
+                    // Simulate network delay
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                    
+                    // Simulate different response types based on prompt keywords
+                    if (prompt.toLowerCase().includes('3d') || prompt.toLowerCase().includes('cube') || prompt.toLowerCase().includes('scene')) {
+                        return {
+                            type: '3d',
+                            content: {
+                                sceneDescription: 'A rotating cube with physics',
+                                objects: ['cube'],
+                                physics: true
+                            },
+                            duration: '1.8s'
+                        };
+                    } else if (prompt.toLowerCase().includes('code') || prompt.toLowerCase().includes('function') || prompt.toLowerCase().includes('component')) {
+                        return {
+                            type: 'code',
+                            content: {
+                                language: 'javascript',
+                                code: `// Generated code from N8N\nfunction dynamicFunction() {\n    console.log("Response to: ${prompt}");\n    return { success: true, message: "Code generated successfully" };\n}`
+                            },
+                            duration: '1.2s'
+                        };
+                    } else if (prompt.toLowerCase().includes('json') || prompt.toLowerCase().includes('data')) {
+                        return {
+                            type: 'json',
+                            content: {
+                                response: {
+                                    prompt: prompt,
+                                    processed: true,
+                                    timestamp: new Date().toISOString(),
+                                    data: {
+                                        analysis: "JSON data structure generated",
+                                        items: [1, 2, 3, 4, 5]
+                                    }
+                                }
+                            },
+                            duration: '0.9s'
+                        };
+                    } else {
+                        return {
+                            type: 'text',
+                            content: {
+                                text: `Here is the response to your prompt: "${prompt}"\n\nThis is a comprehensive answer that demonstrates how the N8N workflow has processed your request and generated relevant content. The response includes detailed information and maintains proper formatting for optimal readability.`
+                            },
+                            duration: '1.5s'
+                        };
+                    }
+                } finally {
+                    setLoadingState(false);
+                }
+            }
+
+            // Display Response
+            function displayResponse(response) {
+                elements.responseType.textContent = response.type.toUpperCase();
+                elements.responseTime.textContent = `Completed in ${response.duration}`;
+                
+                switch (response.type) {
+                    case 'text':
+                        document.getElementById('textContent').textContent = response.content.text;
+                        showResponseState('textResponse');
+                        break;
+                        
+                    case 'code':
+                        document.getElementById('codeLanguage').textContent = response.content.language;
+                        document.getElementById('codeContent').textContent = response.content.code;
+                        showResponseState('codeResponse');
+                        break;
+                        
+                    case '3d':
+                        document.getElementById('sceneInfo').textContent = 
+                            `${response.content.objects.length} objects, Physics: ${response.content.physics ? 'ON' : 'OFF'}`;
+                        showResponseState('threeDResponse');
+                        // TODO: Initialize Three.js scene with response.content
+                        break;
+                        
+                    case 'json':
+                        document.getElementById('jsonContent').textContent = 
+                            JSON.stringify(response.content.response, null, 2);
+                        document.getElementById('jsonSize').textContent = 
+                            `${(JSON.stringify(response.content.response).length / 1024).toFixed(1)} KB`;
+                        showResponseState('jsonResponse');
+                        break;
+                }
+            }
+
+            // Display Error
+            function displayError(error) {
+                document.getElementById('errorMessage').textContent = error.message;
+                showResponseState('errorState');
+            }
+
+            // Event Handlers
+            elements.sendButton.addEventListener('click', async () => {
+                const prompt = elements.userPrompt.value.trim();
+                
+                if (!prompt) {
+                    alert('Please enter a prompt');
+                    return;
+                }
+                
+                if (!appState.config.n8nEndpoint) {
+                    alert('Please configure N8N endpoint first');
+                    return;
+                }
+
+                try {
+                    const response = await sendToN8N(prompt);
+                    displayResponse(response);
+                } catch (error) {
+                    displayError(error);
+                }
+            });
+
+            // Keyboard shortcuts
+            elements.userPrompt.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'Enter') {
+                    elements.sendButton.click();
+                }
+                
+                // Update character count
+                setTimeout(() => {
+                    const count = elements.userPrompt.value.length;
+                    document.querySelector('.absolute.bottom-3.right-3').textContent = `${count} / 1000`;
+                }, 0);
+            });
+
+            // Configuration updates
+            elements.n8nEndpoint.addEventListener('input', (e) => {
+                appState.config.n8nEndpoint = e.target.value;
+                
+                // Update connection status
+                const statusEl = document.querySelector('#connectionStatus + span');
+                if (e.target.value) {
+                    statusEl.textContent = 'Endpoint configured';
+                    document.getElementById('connectionStatus').className = 'w-2 h-2 bg-emerald-400 rounded-full animate-pulse-slow';
+                } else {
+                    statusEl.textContent = 'No endpoint configured';
+                    document.getElementById('connectionStatus').className = 'w-2 h-2 bg-red-400 rounded-full';
+                }
+            });
+
+            elements.responseTimeout.addEventListener('input', (e) => {
+                appState.config.timeout = parseInt(e.target.value);
+            });
+
+            elements.enable3D.addEventListener('change', (e) => {
+                appState.config.enable3D = e.target.checked;
+            });
+
+            // Quick action buttons
+            document.querySelectorAll('[data-event="click:fillExamplePrompt"]').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const buttonText = e.target.textContent;
+                    let examplePrompt = '';
+                    
+                    if (buttonText.includes('3D Scene')) {
+                        examplePrompt = 'Create a 3D scene with a rotating cube that has physics simulation and responds to mouse interaction';
+                    } else if (buttonText.includes('Code Generation')) {
+                        examplePrompt = 'Generate a React component that displays a user profile card with avatar, name, and contact information';
+                    } else if (buttonText.includes('Text Analysis')) {
+                        examplePrompt = 'Analyze the sentiment and key themes in customer feedback data';
+                    }
+                    
+                    elements.userPrompt.value = examplePrompt;
+                    elements.userPrompt.focus();
+                });
+            });
+
+            // Copy functionality
+            document.querySelectorAll('[data-event*="copy"]').forEach(button => {
+                button.addEventListener('click', async () => {
+                    // TODO: Implement copy functionality
+                    const notification = document.createElement('div');
+                    notification.className = 'fixed top-4 right-4 bg-emerald-600 text-white px-4 py-2 rounded-lg shadow-lg z-50';
+                    notification.textContent = 'Copied to clipboard';
+                    document.body.appendChild(notification);
+                    
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 2000);
+                });
+            });
+
+            // Initialize application
+            showResponseState('defaultState');
+            
+            console.log('N8N Experience Engine initialized');
+            console.log('Ready to process prompts and render dynamic content');
+        })();
+    </script>
+</body>
+</html>

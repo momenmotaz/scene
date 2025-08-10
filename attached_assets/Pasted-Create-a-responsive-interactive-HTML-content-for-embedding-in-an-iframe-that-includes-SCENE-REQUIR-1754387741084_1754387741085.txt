@@ -1,0 +1,185 @@
+Create a responsive interactive HTML content for embedding in an iframe that includes:
+
+CRITICAL INPUT PROCESSING:
+- USER PROMPT: "{{ $json.body.prompt }}"
+- SUBJECT CONTEXT: "{{ $json.body.subject }}"  
+- EDUCATIONAL BACKGROUND: "{{ $json.body.educational_background }}"
+
+SCENE REQUIREMENTS:
+Analyze the user prompt within the subject context and educational background to create a HIGHLY SPECIFIC and EDUCATIONALLY RELEVANT 3D scene that DIRECTLY demonstrates the concept being asked about.
+
+Subject-Specific Scene Generation Rules:
+
+MATHEMATICS:
+- For geometry: Create accurate 3D shapes, theorems visualization, coordinate systems
+- For algebra: Visualize equations as 3D graphs, function plots, mathematical transformations
+- For calculus: Show derivatives/integrals as animated 3D surfaces, tangent planes
+- For statistics: 3D bar charts, probability distributions, data visualizations
+- Always include mathematical formulas, calculations, and step-by-step demonstrations
+
+PHYSICS:
+- For mechanics: Show forces, motion paths, collision simulations with Cannon.js
+- For waves: Animate wave propagation, interference patterns, standing waves
+- For electromagnetism: Visualize field lines, charges, magnetic fields
+- For thermodynamics: Show particle motion, heat transfer, phase transitions
+- Include real physics calculations, units, and scientific principles
+
+CHEMISTRY:
+- For molecules: Build accurate 3D molecular structures with proper bonds/angles
+- For reactions: Animate chemical reactions, show before/after states
+- For periodic table: Interactive 3D element properties, electron configurations
+- For states of matter: Show particle arrangements, phase transitions
+- Include chemical formulas, reaction equations, and real chemical data
+
+BIOLOGY:
+- For anatomy: Create detailed 3D organ systems, cellular structures
+- For ecosystems: Show food chains, biodiversity, environmental interactions
+- For genetics: Visualize DNA structure, protein folding, inheritance patterns
+- For evolution: Timeline animations, species comparisons, adaptation examples
+- Include biological processes, life cycles, and scientific terminology
+
+HISTORY:
+- For events: Create 3D timelines, historical landmarks, battle formations
+- For civilizations: Show architectural styles, cultural artifacts, trade routes
+- For geography: Animate territorial changes, migration patterns, exploration routes
+- For figures: Represent historical contexts, achievements, time periods
+- Include dates, historical facts, cause-and-effect relationships
+
+PROGRAMMING:
+- For algorithms: Visualize sorting, searching, graph traversal in 3D
+- For data structures: Show trees, graphs, stacks, queues as interactive 3D models
+- For networks: Represent system architectures, data flow, protocol stacks
+- For concepts: Animate recursion, loops, conditional logic as 3D processes
+- Include code snippets, complexity analysis, and programming principles
+
+TECHNICAL REQUIREMENTS:
+- Use Three.js (CDN: https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js)
+- Use Cannon.js for physics subjects (CDN: https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js)
+- OrbitControls (CDN: https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js)
+- Mouse/touch interaction for educational exploration
+
+EDUCATIONAL CONTENT REQUIREMENTS:
+Create COMPREHENSIVE and SUBJECT-SPECIFIC educational content:
+
+INFORMATION PANEL (top-right):
+- Core concept explanation directly related to the prompt
+- Key formulas, equations, or principles being demonstrated
+- Step-by-step explanation of what's happening in the 3D scene
+- Historical context or real-world applications
+- Interactive learning objectives and outcomes
+
+SUBJECT-SPECIFIC EDUCATIONAL CONTENT:
+
+MATHEMATICS: Include exact formulas, mathematical proofs, calculation examples, geometric properties, numerical values, and problem-solving steps
+
+PHYSICS: Show physical laws, equations with units, experimental setups, measurement techniques, real-world applications, and scientific method examples
+
+CHEMISTRY: Display chemical formulas, reaction mechanisms, molecular properties, experimental procedures, safety information, and industrial applications
+
+BIOLOGY: Provide anatomical details, physiological processes, classification systems, evolutionary relationships, ecological concepts, and medical relevance
+
+HISTORY: Include specific dates, historical figures, cultural context, geographical information, political implications, and source documentation
+
+PROGRAMMING: Show code examples, algorithmic complexity, implementation details, debugging tips, best practices, and practical applications
+
+INTERACTIVE LEARNING FEATURES:
+- Clickable hotspots explaining specific parts of the scene
+- Progressive disclosure of information (beginner → advanced)
+- Quiz questions or interactive challenges
+- Related concept suggestions
+- Practical exercises or experiments to try
+
+STYLING REQUIREMENTS:
+- Subject-themed gradient backgrounds based on the subject category:
+  * Mathematics: Blue gradients (#1e3a8a → #1e40af → #3b82f6)
+  * Physics: Emerald gradients (#064e3b → #047857 → #10b981)  
+  * Chemistry: Amber gradients (#92400e → #d97706 → #f59e0b)
+  * History: Brown gradients (#451a03 → #7c2d12 → #92400e)
+  * Programming: Violet gradients (#4c1d95 → #7c3aed → #8b5cf6)
+  * Default: Slate gradients (#0f172a → #1e293b → #334155)
+- Use subject-appropriate accent colors for UI elements
+- Professional floating panels with enhanced glassmorphism effects
+- Smooth animations and micro-interactions with subject-themed colors
+- Responsive design optimized for iframe display
+- Beautiful loading screen with subject-themed animated elements
+- Control buttons with hover effects using subject colors
+
+INTERACTION REQUIREMENTS:
+Create EDUCATIONAL and SUBJECT-APPROPRIATE interactions:
+
+SUBJECT-SPECIFIC CONTROLS:
+
+MATHEMATICS:
+- Sliders to change parameters and see live mathematical changes
+- Toggle coordinate systems, grids, measurement tools
+- Animate geometric transformations, function plotting
+- Interactive calculation tools and formula builders
+
+PHYSICS:
+- Adjust physical parameters (gravity, friction, forces)
+- Start/stop/reset simulations and experiments
+- Measure distances, velocities, accelerations in real-time
+- Toggle force vectors, energy displays, particle trails
+
+CHEMISTRY:
+- Rotate molecules, highlight bonds, show electron clouds
+- Trigger chemical reactions, adjust temperature/pressure
+- Build molecules by adding/removing atoms
+- Toggle molecular orbital displays, reaction pathways
+
+BIOLOGY:
+- Zoom into cellular structures, organ systems
+- Animate biological processes (circulation, digestion, etc.)
+- Show life cycles, growth patterns, evolutionary changes
+- Interactive anatomy exploration with labeled parts
+
+HISTORY:
+- Navigate through time periods, geographical regions
+- Toggle historical layers, cultural elements
+- Show trade routes, migration patterns, territorial changes
+- Interactive timeline with cause-and-effect connections
+
+PROGRAMMING:
+- Step through algorithm execution, debug mode
+- Modify data inputs, see algorithm behavior changes
+- Visualize memory usage, execution time
+- Interactive code editing with 3D visualization updates
+
+GENERAL INTERACTIONS:
+- Educational tooltips on hover/click
+- Progressive information disclosure (basic → advanced)
+- Context-sensitive help and learning guidance
+- Achievement system for exploration milestones
+
+TECHNICAL REQUIREMENTS:
+- Complete standalone HTML (no external files except CDN)
+- Optimized for iframe embedding with enhanced performance
+- Mobile-friendly responsive design with touch controls
+- Comprehensive error handling for CDN loading failures
+- Clean, well-commented code structure with educational annotations
+- Advanced lighting setup (ambient + directional + hemisphere + point lights)
+- Realistic ground plane with physics collision and shadows
+- Premium materials with PBR lighting and reflections
+
+UI LAYOUT REQUIREMENTS:
+- Info panel (top-right): Educational content, facts, and explanations
+- Control panel (top-left): Scene controls and physics toggles
+- Status bar (bottom): Physics stats, object count, performance metrics
+- Help overlay: Interaction instructions and tips
+
+EDUCATIONAL ACCURACY REQUIREMENTS:
+- Ensure all scientific information is factually correct
+- Use appropriate scales, proportions, and measurements
+- Include proper units, notation, and terminology
+- Reference authoritative sources when applicable
+- Maintain age-appropriate complexity levels
+
+CRITICAL IMPLEMENTATION RULES:
+1. The 3D scene MUST directly demonstrate the concept in the prompt
+2. Educational content MUST be subject-specific and accurate
+3. Interactions MUST enhance understanding of the topic
+4. Visual elements MUST support the learning objectives
+5. Information MUST be educationally valuable, not generic
+
+OUTPUT FORMAT:
+Return ONLY the complete HTML code without any markdown code blocks, explanations, or additional text. Start directly with <!DOCTYPE html> and end with </html>.

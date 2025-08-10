@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug History</title>
+</head>
+<body>
+    <h1>History Debug</h1>
+    <div id="output"></div>
+    
+    <script>
+        const data = localStorage.getItem('n8n-experience-history');
+        const output = document.getElementById('output');
+        
+        if (data) {
+            try {
+                const entries = JSON.parse(data);
+                output.innerHTML = `
+                    <h2>Found ${entries.length} entries:</h2>
+                    <pre>${JSON.stringify(entries, null, 2)}</pre>
+                `;
+            } catch (e) {
+                output.innerHTML = `<p>Error parsing data: ${e.message}</p>`;
+            }
+        } else {
+            output.innerHTML = '<p>No history data found in localStorage</p>';
+        }
+    </script>
+</body>
+</html>
